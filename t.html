@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For You — jsssurya 🌹</title>
+<style>
+  :root{
+    --bg1: #0f1020;
+    --bg2: #3b0b17;
+    --accent: #ff4d6d;
+    --text: #fdeef2;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{
+    height:100%;
+    font-family:'Segoe UI',system-ui,Arial;
+    background:var(--bg1);
+    color:var(--text);
+    scroll-behavior:smooth;
+  }
+
+  section{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    padding:30px;
+    text-align:center;
+  }
+
+  h1,h2{margin-bottom:15px}
+  p{max-width:600px;margin:auto;line-height:1.6;font-size:18px}
+
+  /* rose section */
+  .rose-frame{
+    margin-top:30px;
+    width:280px;height:280px;
+    display:grid;place-items:center;
+  }
+  #roseSVG{
+    animation: glow 2s infinite alternate, heartbeat 3s ease-in-out infinite;
+  }
+  @keyframes glow{
+    from{filter:drop-shadow(0 0 5px #ff4d6d);}
+    to{filter:drop-shadow(0 0 25px #ff4d6d);}
+  }
+  @keyframes heartbeat{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.1);}
+  }
+
+  /* game */
+  .game-box{
+    padding:12px;
+    background:rgba(255,255,255,0.05);
+    border-radius:12px;
+    margin-top:20px;
+  }
+  canvas{
+    background:rgba(255,255,255,0.05);
+    border-radius:12px;
+    margin-top:10px;
+  }
+  button{
+    background:var(--accent);
+    border:none;
+    padding:10px 16px;
+    border-radius:8px;
+    color:white;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:10px;
+  }
+
+  /* scroll down hint */
+  .scroll-down{
+    position:absolute;
+    bottom:20px;
+    font-size:14px;
+    opacity:0.7;
+    animation: bounce 1.5s infinite;
+  }
+  @keyframes bounce{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+  }
+</style>
+</head>
+<body>
+
+<!-- Section 1: Intro -->
+<section id="intro">
+  <h1>💖 For My Love, Priya 💖</h1>
+  <p>Dear Priya, this is a special website from <b>jsssurya</b> for you 🌹.  
+  Scroll down slowly… your surprise awaits ✨</p>
+  <div class="scroll-down">⬇ Scroll Down ⬇</div>
+</section>
+
+<!-- Section 2: Rose -->
+<section id="rose">
+  <h2>🌹 A Rose For You 🌹</h2>
+  <p>Every heartbeat of mine carries love for you. This rose glows with my feelings 💕</p>
+  <div class="rose-frame">
+    <svg id="roseSVG" viewBox="0 0 300 300" width="260" height="260">
+      <defs>
+        <radialGradient id="g1" cx="50%" cy="35%">
+          <stop offset="0%" stop-color="#ff7aa2" stop-opacity="0.9"/>
+          <stop offset="60%" stop-color="#ff2a57" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="150" cy="140" r="120" fill="url(#g1)" opacity="0.2"/>
+      <g transform="translate(150,150)">
+        <g fill="#ff3b66" stroke="#7b0013" stroke-opacity="0.06" stroke-width="0.7">
+          <path d="M0,-40 C25,-42 40,-18 30,8 C16,42 -12,52 -30,34 C-48,16 -18,-18 0,-40 Z"/>
+          <path d="M8,-18 C36,-12 52,4 38,30 C18,64 -6,70 -28,50 C-12,34 2,6 8,-18 Z"/>
+          <path d="M-8,-18 C-36,-8 -54,6 -42,32 C-22,64 2,70 22,50 C6,34 -2,10 -8,-18 Z"/>
+        </g>
+        <path d="M0,0 C6,36 6,68 4,90" stroke="#1f5a2b" stroke-width="10" fill="none"/>
+        <path d="M20,80 C34,74 70,84 86,110 C58,96 30,116 6,106" fill="#0e4a28"/>
+      </g>
+    </svg>
+  </div>
+  <div class="scroll-down">⬇ Scroll Down ⬇</div>
+</section>
+
+<!-- Section 3: Game -->
+<section id="game">
+  <h2>💕 Catch the Falling Hearts 💕</h2>
+  <p>Move the basket with ← → keys. Collect hearts & feel my love pour down to you ❤️</p>
+  <div class="game-box">
+    <button id="startGame">Start Game</button>
+    <p id="scoreText">Score: 0</p>
+    <canvas id="gameCanvas" width="300" height="300"></canvas>
+  </div>
+</section>
+
+<script>
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+const startBtn=document.getElementById("startGame");
+const scoreText=document.getElementById("scoreText");
+let basket={x:130,y:260,w:50,h:20};
+let hearts=[];let score=0;let gameInterval;
+
+function drawBasket(){
+  ctx.fillStyle="pink";
+  ctx.fillRect(basket.x,basket.y,basket.w,basket.h);
+}
+function drawHearts(){
+  ctx.fillStyle="red";
+  hearts.forEach(h=>{
+    ctx.beginPath();
+    ctx.arc(h.x,h.y,8,0,Math.PI*2);
+    ctx.fill();
+  });
+}
+function updateHearts(){
+  hearts.forEach(h=>h.y+=2);
+  hearts=hearts.filter(h=>h.y<300);
+  hearts.forEach((h,i)=>{
+    if(h.y>basket.y-10 && h.x>basket.x && h.x<basket.x+basket.w){
+      score++;
+      scoreText.textContent="Score: "+score;
+      hearts.splice(i,1);
+    }
+  });
+}
+function gameLoop(){
+  ctx.clearRect(0,0,300,300);
+  drawBasket();drawHearts();updateHearts();
+  if(Math.random()<0.03){hearts.push({x:Math.random()*280+10,y:0});}
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft" && basket.x>0) basket.x-=20;
+  if(e.key==="ArrowRight" && basket.x<250) basket.x+=20;
+});
+startBtn.addEventListener("click",()=>{
+  clearInterval(gameInterval);
+  score=0;hearts=[];
+  scoreText.textContent="Score: 0";
+  gameInterval=setInterval(gameLoop,30);
+});
+</script>
+</body>
+</html>
